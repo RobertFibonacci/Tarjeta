@@ -1,0 +1,741 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <!-- Viewport seguro para no invadir la cámara (notch) -->
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Tarjeta Digital | Roberto Fibonacci</title>
+    
+    <!-- Meta tags PWA -->
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="theme-color" content="#1e1e2f">
+
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        brand: {
+                            dark: '#1e1e2f',       
+                            panel: '#2A2A42',      
+                            primary: '#3E3E61',    
+                            accentText: '#FFFFFF', 
+                            gold: '#FFFFFF',       
+                            success: '#4CAF50',    
+                            accent: '#FFFFFF',     
+                            cardPrimary: '#3E3E61' 
+                        }
+                    },
+                    fontFamily: {
+                        sans: ['Inter', 'system-ui', 'sans-serif'],
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;800;900&display=swap');
+        
+        body { 
+            font-family: 'Inter', sans-serif; 
+            background-color: #1e1e2f; 
+            color: white; 
+            overflow: hidden; 
+        }
+        
+        .slide { display: none; opacity: 0; transition: opacity 0.5s ease-in-out; }
+        .slide.active { display: flex; opacity: 1; }
+        
+        /* Custom Scrollbar */
+        ::-webkit-scrollbar { width: 6px; }
+        ::-webkit-scrollbar-track { background: #1e1e2f; }
+        ::-webkit-scrollbar-thumb { background: #3E3E61; border-radius: 4px; }
+        ::-webkit-scrollbar-thumb:hover { background: #ffffff; }
+
+        .no-scrollbar::-webkit-scrollbar { display: none; }
+        .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+
+        /* =========================================
+           ESTILOS DE LA CABECERA
+           ========================================= */
+        .brand-name-menu { position: relative; display: inline-block; font-size: 22px; font-weight: 800; color: #FFFFFF; }
+        .char-a-container { position: relative; display: inline-block; }
+        .star-icon-menu {
+            position: absolute; top: -14px; left: 50%; transform: translateX(-50%);
+            width: 16px; height: 16px; color: #FFFFFF;
+            filter: drop-shadow(0 0 8px rgba(255, 255, 255, 0.8));
+            animation: star-glow-menu 2.2s infinite ease-in-out; pointer-events: none;
+        }
+        @keyframes star-glow-menu {
+            0%, 100% { transform: translateX(-50%) scale(0.8) rotate(0deg); opacity: 0.7; }
+            50% { transform: translateX(-50%) scale(1.3) rotate(20deg); opacity: 1; filter: drop-shadow(0 0 12px #fff); }
+        }
+        .brand-sub-menu { font-size: 9px; font-weight: 700; letter-spacing: 1px; opacity: 0.9; margin-top: 4px; color: #FFFFFF; }
+
+        /* =========================================
+           ESTRELLAS DE FONDO (TWINKLING STARS)
+           ========================================= */
+        .bg-star {
+            position: absolute;
+            background-color: #ffffff;
+            border-radius: 50%;
+            opacity: 0;
+            animation: twinkle-star infinite ease-in-out;
+            pointer-events: none;
+            z-index: 0;
+        }
+        @keyframes twinkle-star {
+            0%, 100% { opacity: 0.1; transform: scale(0.8); }
+            50% { opacity: 0.6; transform: scale(1.1); box-shadow: 0 0 4px rgba(255,255,255,0.4); }
+        }
+
+        /* =========================================
+           PORTADA ANIMADA (SLIDE 2)
+           ========================================= */
+        .bg-pattern-dark {
+            background-image: radial-gradient(#2A2A42 1.5px, transparent 1.5px);
+            background-size: 24px 24px;
+        }
+        .avatar-alive { animation: float 3.5s ease-in-out infinite; }
+        @keyframes float {
+            0% { transform: translateY(0px); }
+            50% { transform: translateY(-8px); }
+            100% { transform: translateY(0px); }
+        }
+        .floating-bubble {
+            position: absolute;
+            opacity: 0;
+            animation: floatBubbleCycle 10.5s infinite;
+            background: #3E3E61; 
+            color: #FFFFFF;
+            font-size: 0.8rem;
+            font-weight: 700;
+            padding: 8px 14px;
+            border-radius: 12px;
+            border-bottom-left-radius: 2px;
+            border: 1px solid #FFFFFF;
+            white-space: nowrap;
+            pointer-events: none;
+            z-index: 10;
+        }
+        @keyframes floatBubbleCycle {
+            0% { opacity: 0; transform: translateY(10px) scale(0.95); }
+            5% { opacity: 1; transform: translateY(0) scale(1); }
+            25% { opacity: 1; transform: translateY(0) scale(1); }
+            30% { opacity: 0; transform: translateY(-15px) scale(0.95); }
+            100% { opacity: 0; transform: translateY(-15px) scale(0.95); }
+        }
+        .typing-dot { animation: typing 1.4s infinite ease-in-out both; }
+        .typing-dot:nth-child(1) { animation-delay: -0.32s; }
+        .typing-dot:nth-child(2) { animation-delay: -0.16s; }
+        @keyframes typing {
+            0%, 80%, 100% { transform: scale(0); }
+            40% { transform: scale(1); }
+        }
+
+        /* =========================================
+           ESTILOS DE LA TARJETA DE PERFIL
+           ========================================= */
+        .hamburger-btn { background: none; border: none; display: flex; flex-direction: column; gap: 4px; cursor: pointer; padding: 5px; outline: none;}
+        .hamburger-btn span { display: block; width: 22px; height: 3px; background-color: #FFFFFF; border-radius: 2px; }
+
+        /* --- ¡CANDADO ACTIVO! ALTURA Y PADDING FIJOS E INAMOVIBLES --- */
+        .profile-card {
+            width: 100%;
+            max-width: 450px;
+            background: rgba(255, 255, 255, 0.94); 
+            backdrop-filter: blur(15px);
+            border-radius: 25px; 
+            padding: 120px 20px 25px; /* Padding FIJO: Centra el avatar perfectamente con la portada */
+            text-align: center;
+            box-shadow: 0 8px 30px rgba(0,0,0,0.4); 
+            border: 1px solid rgba(255,255,255,0.6);
+            position: relative; 
+            overflow: hidden;
+            color: #3E3E61;
+            margin-top: 0; 
+        }
+        
+        .cover-bg {
+            position: absolute; top: 0; left: 0; width: 100%; 
+            height: 180px; /* Altura FIJA e Inamovible */
+            background-color: #3E3E61;
+            background-size: cover; background-position: center; z-index: 0;
+        }
+        /* --- FIN DEL CANDADO --- */
+
+        .avatar-container { position: relative; width: 120px; height: 120px; margin: 0 auto 15px; z-index: 1; }
+        
+        .avatar-img {
+            width: 100%; height: 100%; border-radius: 50%; object-fit: cover;
+            border: 4px solid white; box-shadow: 0 0 25px rgba(163, 161, 202, 0.8), 0 5px 15px rgba(0,0,0,0.2);
+            background: #3E3E61; display: flex; align-items: center; justify-content: center;
+        }
+        
+        .profile-name { font-size: 22px; font-weight: 800; color: #3E3E61; margin-bottom: 2px; z-index: 1; position: relative; line-height: 1.2; }
+        .profile-role { font-size: 13px; font-weight: 800; color: #888; text-transform: uppercase; letter-spacing: 1px; z-index: 1; position: relative; }
+        
+        .pill-contact {
+            display: inline-flex; align-items: center; gap: 6px;
+            background: rgba(241, 245, 249, 0.9);
+            color: #3E3E61;
+            padding: 6px 12px; border-radius: 20px; font-size: 12px; font-weight: 700;
+            z-index: 1; position: relative; border: 1px solid #cbd5e1;
+            transition: all 0.2s ease; cursor: pointer; text-decoration: none;
+        }
+        .pill-contact:hover { background: #ffffff; transform: translateY(-1px); }
+
+        .stats-row {
+            display: flex; justify-content: space-between; gap: 8px; margin-top: 20px;
+            padding-top: 15px; border-top: 1px solid rgba(62,62,97,0.1); z-index: 1; position: relative;
+        }
+        .stat-item { 
+            display: flex; flex-direction: column; align-items: center; flex: 1; 
+            background: rgba(241, 245, 249, 0.9);
+            border: 1px solid #cbd5e1;
+            border-radius: 12px;
+            padding: 8px 4px;
+        }
+        .stat-label { font-size: 11px; color: #888; font-weight: 800; margin-bottom: 4px; text-transform: uppercase; }
+        .stat-value { font-size: 14px; color: #3E3E61; font-weight: 800; }
+
+        /* --- CLASES ACTIVAS DE MODO EDICIÓN --- */
+        body.edit-mode-active .editable-text, 
+        body.edit-mode-active [contenteditable="true"] {
+            background: rgba(255,255,255,0.08);
+            border-bottom: 1px dashed rgba(255,255,255,0.4);
+            cursor: text;
+        }
+    </style>
+</head>
+<body class="h-[100dvh] w-full flex flex-col bg-brand-dark overflow-hidden overscroll-y-none relative">
+
+    <!-- CONTENEDOR DE ESTRELLAS DE FONDO -->
+    <div id="stars-container" class="absolute inset-0 z-0 pointer-events-none overflow-hidden"></div>
+
+    <!-- Top Navigation / Header -->
+    <header class="h-20 bg-brand-primary border-b border-[#2A2A42] flex justify-between items-center px-4 md:px-6 shrink-0 z-20 relative shadow-md">
+        
+        <!-- SECCIÓN IZQUIERDA: MENÚ SÁNDWICH -->
+        <div class="flex items-center w-1/4 z-10 relative">
+            <button class="hamburger-btn" onclick="toggleMainMenu()">
+                <span></span><span></span><span></span>
+            </button>
+            
+            <!-- CONTENIDO DEL MENÚ DESPLEGABLE -->
+            <div id="main-menu" class="absolute top-12 left-0 bg-brand-panel border border-white/20 rounded-xl shadow-2xl p-2 w-56 hidden transition-all z-50">
+                <button onclick="toggleEditMode(); toggleMainMenu();" id="menu-btn-edit" class="w-full text-white hover:text-brand-success hover:bg-white/10 text-left px-4 py-3 rounded-lg transition-colors flex items-center gap-3">
+                    <i class="fas fa-pen w-5 text-center"></i> <span class="font-semibold text-sm">Modo Edición</span>
+                </button>
+                <div class="h-px w-full bg-white/20 my-1"></div>
+                <button onclick="promptSaveProfile(); toggleMainMenu();" class="w-full text-white hover:text-brand-success hover:bg-white/10 text-left px-4 py-3 rounded-lg transition-colors flex items-center gap-3">
+                    <i class="fas fa-save w-5 text-center"></i> <span class="font-semibold text-sm">Guardar Perfil</span>
+                </button>
+                <button onclick="toggleNotes(); toggleMainMenu();" class="w-full text-white hover:text-slate-300 hover:bg-white/10 text-left px-4 py-3 rounded-lg transition-colors flex items-center gap-3 mt-1">
+                    <i class="far fa-comment-alt w-5 text-center"></i> <span class="hidden sm:inline font-semibold">Mi Guión</span>
+                </button>
+                <div class="h-px w-full bg-white/20 my-1"></div>
+                <button onclick="toggleFullScreen(); toggleMainMenu();" class="w-full text-white hover:text-slate-300 hover:bg-white/10 text-left px-4 py-3 rounded-lg transition-colors flex items-center gap-3">
+                    <i class="fas fa-expand w-5 text-center"></i> <span class="font-semibold text-sm">Pantalla Completa</span>
+                </button>
+            </div>
+        </div>
+        
+        <!-- SECCIÓN CENTRAL: LOGO -->
+        <div class="w-2/4 text-center z-10 pointer-events-none flex flex-col items-center justify-center pt-2">
+            <div class="brand-name-menu">
+                Prospect<span class="char-a-container">a
+                    <svg class="star-icon-menu" viewBox="0 0 24 24" fill="currentColor">
+                        <path d="M12,2L14.5,9.5L22,12L14.5,14.5L12,22L9.5,14.5L2,12L9.5,9.5L12,2Z" />
+                    </svg>
+                </span>
+            </div>
+            <div class="brand-sub-menu">COMUNICA | PERSUADE | VENDE</div>
+        </div>
+
+        <!-- SECCIÓN DERECHA: LIMPIA -->
+        <div class="flex items-center justify-end w-1/4 z-10 gap-2 md:gap-3"></div>
+        
+        <div class="absolute bottom-0 left-0 w-full h-1 bg-brand-panel">
+            <div id="progress-bar" class="bg-white h-full transition-all duration-300" style="width: 33.33%"></div>
+        </div>
+    </header>
+
+    <!-- Main Content Area -->
+    <main class="flex-1 flex relative overflow-hidden bg-pattern-dark z-10">
+        
+        <div id="presentation-area" class="flex-1 w-full flex flex-col items-center justify-start p-4 pt-6 md:px-8 lg:p-12 transition-all duration-300 overflow-y-auto overscroll-y-contain">
+            
+            <!-- SLIDE 1: TARJETA DIGITAL DE PRESENTACIÓN -->
+            <div class="slide active flex-col items-center justify-start w-full mb-8 shrink-0 mt-4" data-slide="1">
+                <div class="profile-card-sync profile-card shrink-0" id="tarjeta_perfil">
+                    
+                    <div class="portada-sync cover-bg" id="bg_portada" style="background-image: linear-gradient(to bottom, rgba(62,62,97,0.5), transparent), url('portada.jpg');"></div>
+                    
+                    <div class="avatar-container">
+                        <div class="avatar-img" id="view_avatar">
+                            <img class="avatar-sync" id="img_avatar" src="avatar.jpg" onerror="this.src='https://ui-avatars.com/api/?name=Roberto+Fibonacci&background=3E3E61&color=fff&size=120'" style="width:100%; height:100%; border-radius:50%; object-fit:cover;" alt="Roberto Fibonacci">
+                        </div>
+                    </div>
+                    
+                    <div class="profile-name" id="profile-name" contenteditable="false">Roberto Fibonacci</div>
+                    <div class="profile-role" id="profile-role" contenteditable="false">Founder Prospecta</div>
+                    
+                    <div class="flex justify-center mt-2 mb-4">
+                        <div class="inline-flex items-center gap-1.5 px-3 py-1 bg-slate-100/90 border border-slate-300 rounded-full text-[10px] font-bold text-brand-primary tracking-wide uppercase shadow-sm">
+                            <svg class="w-3.5 h-3.5 text-brand-primary" viewBox="0 0 24 24" fill="currentColor">
+                               <path d="M12 1L3 5v6c0 5.55 3.84 10.74 9 12 5.16-1.26 9-6.45 9-12V5l-9-4zm-2 16l-4-4 1.41-1.41L10 14.17l6.59-6.59L18 9l-8 8z"></path>
+                            </svg>
+                            Verified Strategy
+                        </div>
+                    </div>
+                    
+                    <div class="flex flex-wrap justify-center gap-2 mt-2 mb-2 w-full px-2">
+                        <a href="https://wa.me/525512345678" target="_blank" class="pill-contact justify-center w-full py-2.5">
+                            <i class="fab fa-whatsapp text-brand-success text-base"></i> Enviar WhatsApp
+                        </a>
+                        <a href="mailto:hola@robertofibonacci.com.mx" class="pill-contact justify-center w-full py-2.5">
+                            <i class="fas fa-envelope text-brand-primary text-base"></i> hola@robertofibonacci.com.mx
+                        </a>
+                    </div>
+
+                    <div class="flex flex-wrap justify-center gap-3 mt-4 mb-4">
+                        <a href="#" class="pill-contact rounded-full w-10 h-10 p-0 justify-center" title="Facebook"><i class="fab fa-facebook-f text-brand-primary"></i></a>
+                        <a href="#" class="pill-contact rounded-full w-10 h-10 p-0 justify-center" title="Instagram"><i class="fab fa-instagram text-brand-primary"></i></a>
+                        <a href="#" class="pill-contact rounded-full w-10 h-10 p-0 justify-center" title="LinkedIn"><i class="fab fa-linkedin-in text-brand-primary"></i></a>
+                        <a href="#" class="pill-contact rounded-full w-10 h-10 p-0 justify-center" title="TikTok"><i class="fab fa-tiktok text-brand-primary"></i></a>
+                        <a href="#" class="pill-contact rounded-full w-10 h-10 p-0 justify-center" title="YouTube"><i class="fab fa-youtube text-brand-primary"></i></a>
+                    </div>
+                    
+                    <div class="stats-row">
+                        <div class="stat-item"><span class="stat-label">Prospecta</span><span class="stat-value">Activo</span></div>
+                        <div class="stat-item"><span class="stat-label">Fecha</span><span class="stat-value" id="display_fecha">Hoy</span></div>
+                        <div class="stat-item"><span class="stat-label">Hora</span><span class="stat-value" id="display_hora">--:--</span></div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- SLIDE 2: PORTADA / EL PROBLEMA -->
+            <div class="slide flex-col w-full max-w-xl mx-auto relative z-10 shrink-0 pb-12 mt-4" data-slide="2">
+                <div class="text-center w-full mb-10">
+                    <span class="text-[11px] md:text-[13px] font-black tracking-widest text-white uppercase block text-center drop-shadow-md">
+                        PARA DUEÑOS DE NEGOCIO
+                    </span>
+                    <div class="h-5"></div> 
+                    <h1 class="text-[28px] md:text-[40px] font-black text-white leading-[1.05] uppercase tracking-tight text-center drop-shadow-lg px-2">
+                        Descubre el error en tu comunicación que destruye la confianza de tus clientes
+                    </h1>
+                    <div class="h-4"></div> 
+                    <span class="block normal-case text-white text-[16px] md:text-[22px] leading-tight drop-shadow-md font-bold">
+                        (y te deja en "visto").
+                    </span>
+                </div>
+
+                <div class="relative w-full flex justify-center mb-10">
+                    <div class="flex items-center w-full max-w-sm relative justify-center md:justify-start">
+                        <div class="relative w-16 h-16 bg-brand-dark rounded-full border-[3px] border-white flex items-center justify-center avatar-alive shrink-0 z-20 shadow-md">
+                            <svg viewBox="0 0 100 100" class="w-9 h-9" xmlns="http://www.w3.org/2000/svg">
+                                <line x1="50" y1="34" x2="50" y2="18" stroke="#FFFFFF" stroke-width="4" stroke-linecap="round"/>
+                                <circle cx="50" cy="12" r="5" fill="#FFFFFF"/>
+                                <rect x="22" y="34" width="56" height="38" rx="10" fill="transparent" stroke="#FFFFFF" stroke-width="4"/>
+                                <line x1="22" y1="53" x2="12" y2="53" stroke="#FFFFFF" stroke-width="4" stroke-linecap="round"/>
+                                <line x1="78" y1="53" x2="88" y2="53" stroke="#FFFFFF" stroke-width="4" stroke-linecap="round"/>
+                                <rect x="34" y="44" width="32" height="10" rx="5" fill="#FFFFFF"/>
+                                <path d="M 38 60 Q 50 68 62 60" stroke="#FFFFFF" stroke-width="4" fill="none" stroke-linecap="round"/>
+                            </svg>
+                            <svg viewBox="0 0 24 24" class="absolute -top-1 -right-1 w-4 h-4 text-white animate-pulse" fill="currentColor"><path d="M12 0L14.59 9.41L24 12L14.59 14.59L12 24L9.41 14.59L0 12L9.41 9.41L12 0Z"/></svg>
+                        </div>
+                        <div class="relative flex-1 h-14 ml-4 pointer-events-none">
+                            <div class="absolute left-1 bottom-1 flex items-center gap-1 opacity-60">
+                                <div class="w-1.5 h-1.5 bg-white rounded-full typing-dot" style="animation-delay: 0s;"></div>
+                                <div class="w-1.5 h-1.5 bg-white rounded-full typing-dot" style="animation-delay: 0.2s;"></div>
+                                <div class="w-1.5 h-1.5 bg-white rounded-full typing-dot" style="animation-delay: 0.4s;"></div>
+                            </div>
+                            <div class="floating-bubble" style="bottom: 16px; left: 0px; animation-delay: 0s;">"Me dejan en visto..."</div>
+                            <div class="floating-bubble" style="bottom: 16px; left: 0px; animation-delay: 3.5s;">"Solo piden 'info' y desaparecen..."</div>
+                            <div class="floating-bubble" style="bottom: 16px; left: 0px; animation-delay: 7s;">"Me dicen que 'está muy caro'..."</div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="w-full px-4 mb-12 flex flex-col gap-4">
+                    <p class="text-[15px] md:text-[17px] font-medium text-white leading-relaxed text-justify drop-shadow-sm">
+                        El internet está lleno de ruido, "gurús" y promesas falsas. Hoy los clientes tienen miedo a comprar. Si no logras comunicar tu valor y generar confianza en 3 segundos, dudarán de ti.
+                    </p>
+                    <p class="text-[16px] md:text-[18px] font-bold text-white text-center drop-shadow-md">
+                        Evalúa tu proceso hoy mismo.
+                    </p>
+                </div>
+                
+                <div class="w-full flex flex-col items-center mb-10">
+                    <button onclick="goToSlide(3)" class="w-full bg-white text-brand-dark font-extrabold text-[15px] md:text-[17px] py-4 px-4 rounded-xl shadow-xl hover:bg-slate-200 transition-all active:scale-95 flex items-center justify-center gap-2 border-b-4 border-slate-300 uppercase tracking-wide">
+                        👉 DESCUBRIR MI ERROR AHORA
+                    </button>
+                    <div class="text-white text-[11px] md:text-xs mt-4 font-bold uppercase tracking-wider opacity-90 flex items-center gap-1">
+                        ⏱️ Toma menos de 3 minutos.
+                    </div>
+                </div>
+            </div>
+
+            <!-- SLIDE 3: Sondeo -->
+            <div class="slide flex-col w-full max-w-4xl pb-16 shrink-0 mt-4" data-slide="3">
+                <h2 class="text-white text-sm md:text-lg font-bold tracking-widest uppercase mb-2 text-center">Detectando tu error de confianza</h2>
+                <h1 class="text-3xl md:text-5xl font-bold mb-6 text-white text-center px-2">Evaluación de tu Comunicación Actual</h1>
+                
+                <p class="text-[15px] md:text-[17px] font-medium text-white/90 leading-relaxed text-center mb-10 px-4 drop-shadow-sm">
+                    Responde estas dos preguntas rápidas para descubrir por qué tus prospectos dudan de ti.
+                </p>
+                
+                <div class="flex flex-col gap-5 w-full px-2 accordion-wrapper">
+                    <!-- Acordeón 1 -->
+                    <div class="bg-brand-panel border border-white/40 rounded-xl overflow-hidden shadow-xl">
+                        <div class="w-full flex justify-between items-start p-5 hover:bg-white/5 transition-colors">
+                            <span id="q1-title" contenteditable="false" oninput="saveCurrentState()" class="font-bold text-white text-[16px] md:text-[18px] text-left flex-1 outline-none focus:bg-white/10 p-1 rounded transition-colors break-words">
+                                👉 Pregunta 1
+                            </span>
+                            <button onclick="toggleAccordion(this)" class="p-2 -mr-2 text-white outline-none flex-shrink-0 cursor-pointer z-10">
+                                <i class="fas fa-chevron-down transition-transform duration-300 transform text-lg"></i>
+                            </button>
+                        </div>
+                        <div class="hidden p-5 pt-0 border-t border-white/10 bg-brand-dark/30">
+                            <p id="q1-text" contenteditable="false" oninput="saveCurrentState()" class="mt-4 text-justify text-[20px] md:text-[26px] font-bold text-white leading-relaxed outline-none focus:bg-white/10 p-3 rounded transition-colors drop-shadow-md">
+                                En un ecosistema digital lleno de ruido, el que le tira a todos, termina sin darle a nadie. <br><br>
+                                La confianza exige enfoque, y ahí es donde la mayoría de los negocios fallan.<br><br>
+                                Para saber si tu estrategia actual está bien calibrada, y entender bien lo que pasa cuéntame: ¿quién es tu cliente ideal hoy y qué sector específico estás dominando?
+                            </p>
+                        </div>
+                    </div>
+
+                    <!-- Acordeón 2 -->
+                    <div class="bg-brand-panel border border-white/40 rounded-xl overflow-hidden shadow-xl">
+                        <div class="w-full flex justify-between items-start p-5 hover:bg-white/5 transition-colors">
+                            <span id="q2-title" contenteditable="false" oninput="saveCurrentState()" class="font-bold text-white text-[16px] md:text-[18px] text-left flex-1 outline-none focus:bg-white/10 p-1 rounded transition-colors break-words">
+                                👉 Pregunta 2
+                            </span>
+                            <button onclick="toggleAccordion(this)" class="p-2 -mr-2 text-white outline-none flex-shrink-0 cursor-pointer z-10">
+                                <i class="fas fa-chevron-down transition-transform duration-300 transform text-lg"></i>
+                            </button>
+                        </div>
+                        <div class="hidden p-5 pt-0 border-t border-white/10 bg-brand-dark/30">
+                            <p id="q2-text" contenteditable="false" oninput="saveCurrentState()" class="mt-4 text-justify text-[20px] md:text-[26px] font-bold text-white leading-relaxed outline-none focus:bg-white/10 p-3 rounded transition-colors drop-shadow-md">
+                                Hoy en día, la gente tiene miedo a equivocarse o a ser estafada. Tu cliente no compra por tu producto, compra para alejarse de un problema.<br><br>¿Qué es lo que más les preocupa, frustra o 'duele' a tus prospectos antes de decidirse a pagarte?
+                            </p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+
+        <!-- Presenter Notes Sidebar -->
+        <div id="notes-sidebar" class="w-0 md:w-96 bg-brand-panel border-l border-white flex flex-col transition-all duration-300 overflow-hidden absolute right-0 top-0 bottom-0 z-10 sm:relative shadow-2xl">
+            <div class="flex border-b border-white shrink-0">
+                <button onclick="switchSidebarTab('guion')" id="tab-guion" class="flex-1 p-4 text-center font-bold text-white bg-brand-primary flex items-center justify-center gap-2">
+                    <i class="fas fa-user-tie"></i> Guión
+                </button>
+                <button onclick="switchSidebarTab('perfiles')" id="tab-perfiles" class="flex-1 p-4 text-center font-bold text-white bg-brand-dark hover:bg-brand-primary transition flex items-center justify-center gap-2">
+                    <i class="fas fa-users"></i> Perfiles
+                </button>
+                <button onclick="toggleNotes()" class="p-4 text-white hover:text-slate-300 bg-brand-dark border-l border-white/20">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+            
+            <!-- Barra de Control de Tamaño de Letra del Guión -->
+            <div id="script-toolbar" class="flex justify-between items-center p-3 bg-[#2A2A42] border-b border-white/20 shrink-0">
+                <span class="text-white/70 text-xs font-bold uppercase tracking-wider">Tamaño de Letra</span>
+                <div class="flex gap-2">
+                    <button onclick="changeScriptSize(-1)" class="w-8 h-8 bg-brand-primary text-white rounded-lg hover:bg-brand-dark transition-colors flex items-center justify-center shadow-md border border-white/10"><i class="fas fa-minus"></i></button>
+                    <button onclick="changeScriptSize(1)" class="w-8 h-8 bg-brand-primary text-white rounded-lg hover:bg-brand-dark transition-colors flex items-center justify-center shadow-md border border-white/10"><i class="fas fa-plus"></i></button>
+                </div>
+            </div>
+
+            <!-- Contenido de Guión Clásico (Ahora Editable) -->
+            <div class="flex-1 overflow-y-auto p-6 text-white text-sm leading-relaxed transition-all duration-300 outline-none" id="script-content" contenteditable="false"></div>
+            
+            <!-- Nuevo Contenido de Perfiles CRM -->
+            <div class="hidden flex-1 overflow-y-auto p-4 space-y-3 bg-brand-dark/50" id="profiles-content"></div>
+
+            <!-- Botones Paginación -->
+            <div class="p-4 bg-brand-panel border-t border-white flex justify-between shrink-0" id="sidebar-footer">
+                <button onclick="prevSlide()" class="px-4 py-2 bg-brand-dark hover:bg-brand-primary border border-white rounded text-white transition">Anterior</button>
+                <button onclick="nextSlide()" class="px-4 py-2 bg-white text-brand-dark font-bold rounded transition shadow-md hover:bg-slate-200">Siguiente</button>
+            </div>
+        </div>
+
+    </main>
+
+    <!-- Bottom Navigation -->
+    <footer class="h-16 bg-brand-panel border-t border-brand-primary flex items-center px-2 shrink-0 z-20 overflow-hidden w-full relative justify-center">
+        <div id="footer-carousel" class="flex overflow-x-auto gap-3 px-2 w-full max-w-xl no-scrollbar scroll-smooth items-center justify-center h-full">
+            <button onclick="goToSlide(1)" id="nav-pill-1" class="shrink-0 px-4 py-1.5 rounded-full text-xs font-bold transition-colors bg-white text-brand-dark border-2 border-white shadow-md">Zona 1: Perfil</button>
+            <button onclick="goToSlide(2)" id="nav-pill-2" class="shrink-0 px-4 py-1.5 rounded-full text-xs font-bold transition-colors bg-brand-dark text-white border border-[#3E3E61] hover:bg-[#3E3E61]">Zona 2: Portada</button>
+            <button onclick="goToSlide(3)" id="nav-pill-3" class="shrink-0 px-4 py-1.5 rounded-full text-xs font-bold transition-colors bg-brand-dark text-white border border-[#3E3E61] hover:bg-[#3E3E61]">Zona 3: Sondeo</button>
+        </div>
+    </footer>
+
+    <script>
+        // =========================================
+        // ARREGLOS DE MEMORIA PARA EDICIÓN DE TEXTOS
+        // =========================================
+        const EDIT_TEXT_IDS = [
+            'q1-title', 'q1-text', 'q2-title', 'q2-text', 'profile-name', 'profile-role'
+        ];
+
+        // =========================================
+        // MODO EDICIÓN 
+        // =========================================
+        let isEditMode = false;
+        
+        function toggleEditMode() {
+            isEditMode = !isEditMode;
+            const btnMenu = document.getElementById('menu-btn-edit');
+            
+            if (isEditMode) {
+                document.body.classList.add('edit-mode-active');
+                if(btnMenu) btnMenu.innerHTML = '<i class="fas fa-lock w-5 text-center"></i> <span class="font-semibold text-sm">Modo Presentación</span>';
+                alert("✏️ Modo Edición Activado: Edita los textos.");
+            } else {
+                document.body.classList.remove('edit-mode-active');
+                if(btnMenu) btnMenu.innerHTML = '<i class="fas fa-pen w-5 text-center"></i> <span class="font-semibold text-sm">Modo Edición Textos</span>';
+                saveCurrentState(); 
+                alert("🔒 Modo Presentación Activado: Todo está fijo y seguro.");
+            }
+
+            EDIT_TEXT_IDS.forEach(id => {
+                const el = document.getElementById(id);
+                if(el) {
+                    el.setAttribute('contenteditable', isEditMode.toString());
+                }
+            });
+        }
+
+        function toggleMainMenu() {
+            const menu = document.getElementById('main-menu');
+            if(menu.classList.contains('hidden')) {
+                menu.classList.remove('hidden');
+            } else {
+                menu.classList.add('hidden');
+            }
+        }
+
+        function initBackgroundStars() {
+            const container = document.getElementById('stars-container');
+            if(!container) return;
+            const starCount = 35;
+            for(let i=0; i<starCount; i++) {
+                const star = document.createElement('div');
+                star.className = 'bg-star';
+                const size = Math.random() * 2 + 1;
+                star.style.width = size + 'px';
+                star.style.height = size + 'px';
+                star.style.left = Math.random() * 100 + '%';
+                star.style.top = Math.random() * 100 + '%';
+                star.style.animationDelay = (Math.random() * 4) + 's';
+                star.style.animationDuration = (3 + Math.random() * 3) + 's';
+                container.appendChild(star);
+            }
+        }
+
+        let intendedFullscreen = false;
+        function toggleFullScreen() {
+            if (!document.fullscreenElement) {
+                document.documentElement.requestFullscreen().catch(err => console.log(err));
+                intendedFullscreen = true; 
+            } else {
+                if (document.exitFullscreen) {
+                    document.exitFullscreen();
+                }
+                intendedFullscreen = false; 
+            }
+        }
+
+        // =========================================
+        // SISTEMA DE GUARDADO LOCAL (TEXTOS)
+        // =========================================
+        function saveCurrentState() {
+            EDIT_TEXT_IDS.forEach(id => {
+                const el = document.getElementById(id);
+                if(el) localStorage.setItem('prospecta_' + id, el.innerHTML);
+            });
+        }
+
+        function loadCurrentState() {
+            EDIT_TEXT_IDS.forEach(id => {
+                const val = localStorage.getItem('prospecta_' + id);
+                if(val !== null && document.getElementById(id)) document.getElementById(id).innerHTML = val;
+            });
+        }
+
+        // =========================================
+        // INTERACCIONES Y ANIMACIONES
+        // =========================================
+        function toggleAccordion(btn) {
+            const container = btn.closest('.bg-brand-panel');
+            const content = container.querySelector('.hidden, .block.p-5.pt-0'); 
+            const icon = btn.querySelector('.fa-chevron-down');
+            
+            if(content.classList.contains('hidden')) {
+                content.classList.remove('hidden');
+                content.classList.add('block');
+            } else {
+                content.classList.add('hidden');
+                content.classList.remove('block');
+            }
+            icon.classList.toggle('rotate-180');
+        }
+
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'ArrowRight' || e.key === 'Space') {
+                nextSlide();
+            } else if (e.key === 'ArrowLeft') {
+                prevSlide();
+            }
+        });
+
+        // =========================================
+        // SISTEMA DE NAVEGACIÓN (SLIDES)
+        // =========================================
+        let currentSlide = 1;
+        const totalSlides = 3;
+        
+        // Memoria de scripts actualizada al nuevo orden
+        const scripts = {
+            1: `<p class="mb-4"><strong>Hola, soy Roberto Fibonacci</strong> y paso resolviendo problemas que nadie ve hasta que algo deja de funcionar.</p>
+                <p class="mb-4">He estado analizando cómo los profesionales manejan sus cierres de ventas y he notado que muchos pierden grandes contratos por algo muy específico: suelen improvisar (y son rígidos) al presentar el negocio, no tienen una estrategia de comunicación clara y la lentitud al enviar su material rompe la confianza del cliente.</p>
+                <p>Antes de profundizar, me gustaría entender la situación actual para ver si realmente podemos ayudarte; nuestra meta es eliminar el caos operativo, pero no estoy seguro de si lo que hacemos tendría sentido para ti todavía.</p>`,
+
+            2: `<p class="mb-4 text-white font-bold"><i class="fas fa-play"></i> PORTADA DE ENGANCHE (GANCHO DE 60 SEGUNDOS)</p>
+                <p class="mb-4"><em>En esta pantalla no necesitas decir mucho al principio. Deja que el prospecto lea la pantalla y vea las animaciones de las burbujas ("Me dejan en visto...", "Solo piden info...").</em></p>
+                <p class="mb-4">Una vez que captes su atención, puedes decir:</p>
+                <p class="mb-4">"Hola, veo que te llamó la atención esta pantalla. Justamente este es el Escáner de Fugas de Ventas. Hoy vamos a descubrir por qué tu WhatsApp no está cerrando clientes como debería."</p>
+                <p class="mb-4 text-white">👉 (Haz clic en la Zona 2 en el menú inferior o en el botón central para avanzar a tu tarjeta de presentación).</p>`,
+            
+            3: `<p class="mb-4 text-white font-bold">SONDEO (Haz las preguntas del teleprompter y CALLA)</p>
+                <p class="mb-4">Utiliza los Acordeones Centrales en la pantalla principal para guiar la conversación con precisión.</p>`
+        };
+        let currentScripts = { ...scripts };
+
+        function goToSlide(index) {
+            if (index >= 1 && index <= totalSlides) {
+                currentSlide = index;
+                updateUI();
+            }
+        }
+
+        function updateUI() {
+            document.querySelectorAll('.slide').forEach(slide => {
+                slide.classList.remove('active');
+                if (parseInt(slide.dataset.slide) === currentSlide) {
+                    slide.classList.add('active');
+                }
+            });
+
+            document.getElementById('progress-bar').style.width = `${(currentSlide / totalSlides) * 100}%`;
+            document.getElementById('script-content').innerHTML = currentScripts[currentSlide] || "<p>Sin notas para esta diapositiva.</p>";
+            
+            const notesPanel = document.getElementById('script-content');
+            if(notesPanel) notesPanel.scrollTop = 0;
+            
+            const presentationArea = document.getElementById('presentation-area');
+            if(presentationArea) presentationArea.scrollTo({ top: 0, behavior: 'smooth' });
+
+            for(let i = 1; i <= totalSlides; i++) {
+                const pill = document.getElementById('nav-pill-' + i);
+                if(pill) {
+                    if(i === currentSlide) {
+                        pill.className = "shrink-0 px-4 py-1.5 rounded-full text-xs font-bold transition-colors bg-white text-brand-dark border-2 border-white shadow-md";
+                        pill.scrollIntoView({ behavior: 'smooth', block: 'nearest', inline: 'center' });
+                    } else {
+                        pill.className = "shrink-0 px-4 py-1.5 rounded-full text-xs font-bold transition-colors bg-brand-dark text-white border border-[#3E3E61] hover:bg-[#3E3E61]";
+                    }
+                }
+            }
+        }
+
+        function nextSlide() {
+            if (currentSlide < totalSlides) {
+                currentSlide++;
+                updateUI();
+            }
+        }
+
+        function prevSlide() {
+            if (currentSlide > 1) {
+                currentSlide--;
+                updateUI();
+            }
+        }
+        
+        function switchSidebarTab(tabName) {
+            const btnGuion = document.getElementById('tab-guion');
+            const btnPerfiles = document.getElementById('tab-perfiles');
+            const contentGuion = document.getElementById('script-content');
+            const toolbarGuion = document.getElementById('script-toolbar');
+            const contentPerfiles = document.getElementById('profiles-content');
+            const footer = document.getElementById('sidebar-footer');
+
+            if(tabName === 'guion') {
+                btnGuion.className = "flex-1 p-4 text-center font-bold text-white bg-brand-primary flex items-center justify-center gap-2";
+                btnPerfiles.className = "flex-1 p-4 text-center font-bold text-white bg-brand-dark hover:bg-brand-primary transition flex items-center justify-center gap-2";
+                contentGuion.classList.remove('hidden');
+                toolbarGuion.classList.remove('hidden');
+                contentPerfiles.classList.add('hidden');
+                footer.classList.remove('hidden');
+            } else {
+                btnPerfiles.className = "flex-1 p-4 text-center font-bold text-white bg-brand-primary flex items-center justify-center gap-2";
+                btnGuion.className = "flex-1 p-4 text-center font-bold text-white bg-brand-dark hover:bg-brand-primary transition flex items-center justify-center gap-2";
+                contentPerfiles.classList.remove('hidden');
+                contentGuion.classList.add('hidden');
+                toolbarGuion.classList.add('hidden');
+                footer.classList.add('hidden');
+                renderProfilesList();
+            }
+        }
+        
+        function toggleNotes() {
+            const sidebar = document.getElementById('notes-sidebar');
+            notesVisible = !notesVisible;
+            
+            if (notesVisible) {
+                sidebar.classList.remove('w-0');
+                sidebar.classList.add('w-full', 'md:w-[400px]');
+            } else {
+                sidebar.classList.add('w-0');
+                sidebar.classList.remove('w-full', 'md:w-[400px]');
+            }
+        }
+
+        // =========================================
+        // ARRANQUE DE LA APP
+        // =========================================
+        window.addEventListener('DOMContentLoaded', () => {
+            initBackgroundStars(); 
+            loadCurrentState(); 
+            
+            // Para editar en tiempo real mientras el usuario escribe
+            document.querySelectorAll('[contenteditable]').forEach(el => {
+                el.addEventListener('input', () => {
+                    if(isEditMode) saveCurrentState();
+                });
+            });
+
+            updateUI();
+        });
+
+        // Reloj
+        function setDateTime() {
+            const now = new Date();
+            const fechaEls = document.querySelectorAll('#display_fecha');
+            const horaEls = document.querySelectorAll('#display_hora');
+            fechaEls.forEach(el => el.innerText = now.toLocaleDateString('es-MX', {day:'2-digit', month:'short'}));
+            horaEls.forEach(el => el.innerText = now.toLocaleTimeString('es-MX', {hour:'2-digit', minute:'2-digit'}));
+        }
+        setInterval(setDateTime, 60000); 
+        setDateTime(); 
+    </script>
+</body>
+</html>
